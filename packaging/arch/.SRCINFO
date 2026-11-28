@@ -83,7 +83,7 @@ pkgbase = frankenstein
 	sha256sums = d1575d5b3cb6e9b2123ed255843b509bd423b439500245e543bb0db45b0ff52c
 	sha256sums = 2328a0f12e729b7bdce158761edd48e8970c502353b77550a5d1f80cd78952e8
 	sha256sums = 57b88913fc48fdc549343350e8e96043d939f3b1304b83ddf5cc02caa92412d4
-	sha256sums = 60dfc2abbba3a8034588c505eba0641e2475bd0383452e8cd2d773708044af9c
+	sha256sums = 5604a92658a0fdc9f7a048bb092741a96d58cb84540fbdcbb5828c6d5b307e11
 	sha256sums = d7ad222a7ee40b3d9ff94e935e0370fccb3b0084d42ba8d65d5777cda08f41ae
 	sha256sums = 8d3367e10dac1eda0b97c52ee57bbc111c5aca3475fab11777f974664f5f305c
 	sha256sums = 098c163ace001166dcf7b5767204f2a7b5898935a1ba4b5377d66ce36baec128
@@ -136,6 +136,7 @@ pkgbase = frankenstein
 
 pkgname = frankenstein-core
 	pkgdesc = Common CLI and default-session manager for Frankenstein
+	install = frankenstein.install
 	depends = bash
 	depends = coreutils
 	depends = diffutils
@@ -155,6 +156,7 @@ pkgname = frankenstein-core
 
 pkgname = frankenstein-kde
 	pkgdesc = KDE Plasma adapter for Frankenstein
+	install = frankenstein.install
 	depends = frankenstein-core=0.1.0-18
 	depends = breeze
 	depends = file
@@ -164,8 +166,10 @@ pkgname = frankenstein-kde
 	depends = omarchy>=4.0.4
 	depends = kconfig
 	depends = kcmutils
+	depends = kcoreaddons
 	depends = plasma-desktop
 	depends = plasma-workspace
+	depends = qt6-base
 	depends = qt6-declarative
 	depends = qt6-imageformats
 	depends = qt6-tools

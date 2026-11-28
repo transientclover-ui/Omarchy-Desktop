@@ -154,6 +154,7 @@ class Tests(unittest.TestCase):
         self.assertNotIn("'restart', 'hypr", source)
         unit = (ROOT / 'src/systemd/frankenstein-watchdog.service').read_text()
         self.assertIn('Restart=no', unit)
+        self.assertIn('ConditionPathExists=/var/lib/frankenstein/current', unit)
 
 if __name__ == '__main__':
     unittest.main()

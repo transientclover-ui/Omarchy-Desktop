@@ -7,6 +7,9 @@ Description=Frankenstein login health check and flight recorder
 PartOf=graphical-session.target
 After=graphical-session.target omarchy-shell.service frankenstein-omarchy-shell.service
 ConditionEnvironment=XDG_SESSION_TYPE=wayland
+# The package enables this unit for every user; only start it where setup
+# left an installation record (the watchdog itself also checks the owner).
+ConditionPathExists=/var/lib/frankenstein/current
 
 [Service]
 Type=oneshot

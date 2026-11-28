@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Frankenstein contributors
+# SPDX-License-Identifier: MIT
+
+# Removing the packages also removes the uninstaller, so an active setup can
+# no longer be rolled back afterwards. pacman cannot cancel a removal from a
+# scriptlet; say what will be left and how to avoid it.
+pre_remove() {
+  [ -e /var/lib/frankenstein/current ] || [ -L /var/lib/frankenstein/current ] || return 0
+  cat >&2 <<'MSG'
+==> WARNING: Frankenstein setup is still active on this system.
+    Removing the packages leaves its configuration behind, including
+    /etc/sddm.conf.d/zzzz-frankenstein.conf (which selects a login theme
+    this removal deletes), the enabled omarchy-desktop-manager-default.path
+    unit and /var/lib/frankenstein. The uninstaller is removed with it.
+    To roll back cleanly, reinstall the packages, run
+        frankenstein uninstall
+    and only then remove them.
+MSG
+}

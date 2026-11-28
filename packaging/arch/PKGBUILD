@@ -105,7 +105,7 @@ sha256sums=('9cfb615450384be18fb4367dd441f80872485603cf81699b0e8b018c66e6288c'
             'd1575d5b3cb6e9b2123ed255843b509bd423b439500245e543bb0db45b0ff52c'
             '2328a0f12e729b7bdce158761edd48e8970c502353b77550a5d1f80cd78952e8'
             '57b88913fc48fdc549343350e8e96043d939f3b1304b83ddf5cc02caa92412d4'
-            '60dfc2abbba3a8034588c505eba0641e2475bd0383452e8cd2d773708044af9c'
+            '5604a92658a0fdc9f7a048bb092741a96d58cb84540fbdcbb5828c6d5b307e11'
             'd7ad222a7ee40b3d9ff94e935e0370fccb3b0084d42ba8d65d5777cda08f41ae'
             '8d3367e10dac1eda0b97c52ee57bbc111c5aca3475fab11777f974664f5f305c'
             '098c163ace001166dcf7b5767204f2a7b5898935a1ba4b5377d66ce36baec128'
@@ -158,6 +158,7 @@ sha256sums=('9cfb615450384be18fb4367dd441f80872485603cf81699b0e8b018c66e6288c'
 
 package_frankenstein-core() {
   pkgdesc='Common CLI and default-session manager for Frankenstein'
+  install=frankenstein.install
   depends=(
     bash coreutils diffutils findutils gawk grep gum jq
     'omarchy>=4.0.4'
@@ -214,10 +215,12 @@ package_frankenstein-core() {
 
 package_frankenstein-kde() {
   pkgdesc='KDE Plasma adapter for Frankenstein'
+  install=frankenstein.install
   depends=(
     "frankenstein-core=$pkgver-$pkgrel"
     breeze file imagemagick jq kdialog 'omarchy>=4.0.4'
-    kconfig kcmutils plasma-desktop plasma-workspace qt6-declarative qt6-imageformats qt6-tools
+    kconfig kcmutils kcoreaddons plasma-desktop plasma-workspace qt6-base qt6-declarative
+    qt6-imageformats qt6-tools
     quickshell sddm systemsettings xcursor-themes xdg-terminal-exec
   )
 

@@ -27,8 +27,19 @@ grep -q 'PanelWindow' "$generated_bar"
   "$project_dir/src/frankenstein/presets/dusk-9x.json") == soft-default ]]
 grep -q 'shell_profile_default=omarchy' "$project_dir/install.sh"
 
-grep -q 'compatibilityAllowlist === "__none__" && manifest.__isFirstParty' \
-  "$project_dir/src/frankenstein/omarchy-shell/services/PluginRegistry.qml"
+for fork in omarchy-shell omarchy-shell-4.5; do
+  fork_dir=$project_dir/src/frankenstein/$fork
+  grep -q 'compatibilityAllowlist === "__none__" && manifest.__isFirstParty' \
+    "$fork_dir/services/PluginRegistry.qml"
+  grep -q 'if (manifest.id === "omarchy.menu" && compatibilityMenuDir)' \
+    "$fork_dir/services/PluginRegistry.qml"
+  grep -q 'FRANKENSTEIN_SHELL_NO_BAR' "$fork_dir/shell.qml"
+  [[ $(grep -c '!shell.compatibilityNoBar' "$fork_dir/shell.qml") == 3 ]]
+  grep -q 'function barStatus(): string' "$fork_dir/shell.qml"
+  grep -q 'FRANKENSTEIN_SHELL_MENU_PROFILE' "$fork_dir/plugins/menu/Menu.qml"
+  grep -q 'root.userMenuItems.concat(root.profileMenuItems)' "$fork_dir/plugins/menu/Menu.qml"
+  grep -q 'id: profileMenuFile' "$fork_dir/plugins/menu/Menu.qml"
+done
 grep -q 'OnlyShowIn=KDE;' \
   "$project_dir/src/frankenstein/frankenstein-omarchy-shell-autostart.desktop"
 grep -q 'PartOf=plasma-workspace.target' \

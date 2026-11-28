@@ -68,6 +68,7 @@ def inspect(root, versions, policy):
             except OSError:
                 actual_hashes[path.relative_to(shell).as_posix()] = None
     matched = None
+    matched_fork = None
     closest_drift = None
     for contract in policy['shell_contracts']:
         expected = contract['files']
@@ -79,6 +80,8 @@ def inspect(root, versions, policy):
             closest_drift = drift
         if not drift:
             matched = contract['id']
+            # Frankenstein's modified shell files are rebased per contract.
+            matched_fork = contract.get('shell_fork', 'omarchy-shell')
             break
     drift = closest_drift or []
     if not matched:
@@ -93,7 +96,8 @@ def inspect(root, versions, policy):
     return {'schema_version': 1, 'versions': versions,
             'omarchy_release_in_candidate_matrix': candidate, 'runtime_in_candidate_matrix': runtime,
             'runtime_validation': 'validated-current' if validated else 'untested',
-            'shell_contract': matched or 'unknown', 'capabilities': capabilities,
+            'shell_contract': matched or 'unknown', 'shell_fork': matched_fork,
+            'capabilities': capabilities,
             'changed_shell_paths': sorted(set(drift)),
             'integrations': {
                 'build': {'state': 'supported' if buildable else 'disabled',

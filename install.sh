@@ -304,6 +304,13 @@ else
   sddm_override_source=$project_dir/src/frankenstein/zzzz-frankenstein.conf
   state_writer=$project_dir/src/libexec/frankenstein-state
   sddm_validator=$project_dir/src/libexec/frankenstein-sddm-validate
+  # Frankenstein's modified shell files are rebased per Omarchy shell contract.
+  shell_fork=$("$compatibility" inspect | jq -r '.shell_fork // empty')
+  case $shell_fork in
+    omarchy-shell|omarchy-shell-4.5) ;;
+    *) echo "No Frankenstein shell files match this Omarchy shell; no configuration was changed." >&2; exit 78 ;;
+  esac
+  shell_fork_dir=$project_dir/src/frankenstein/$shell_fork
   payload_files=(
     "$project_dir/src/bin/frankenstein-compatibility"
     "$project_dir/src/frankenstein/compatibility/omarchy.json"
@@ -317,9 +324,9 @@ else
     "$project_dir/src/bin/frankenstein-background"
     "$project_dir/src/libexec/frankenstein-background-writer"
     "$project_dir/src/libexec/omarchy-desktop-manager-set-default"
-    "$project_dir/src/frankenstein/omarchy-shell/shell.qml"
-    "$project_dir/src/frankenstein/omarchy-shell/services/PluginRegistry.qml"
-    "$project_dir/src/frankenstein/omarchy-shell/plugins/menu/Menu.qml"
+    "$shell_fork_dir/shell.qml"
+    "$shell_fork_dir/services/PluginRegistry.qml"
+    "$shell_fork_dir/plugins/menu/Menu.qml"
     "$project_dir/src/frankenstein/plasma-shell-profile.json"
     "$project_dir/src/frankenstein/plasma-menu.jsonc"
     "$project_dir/src/frankenstein/presets/dusk-9x.json"
@@ -855,13 +862,13 @@ if [[ $package_managed != true ]]; then
   sudo install -m 0644 \
     "$project_dir/src/sddm/frankenstein/backgrounds/vaporwave-default.png" \
     /usr/share/sddm/themes/frankenstein/backgrounds/vaporwave-default.png
-  sudo install -m 0644 "$project_dir/src/frankenstein/omarchy-shell/shell.qml" \
+  sudo install -m 0644 "$shell_fork_dir/shell.qml" \
     "$installed_share/omarchy-shell/shell.qml"
   sudo install -m 0644 \
-    "$project_dir/src/frankenstein/omarchy-shell/services/PluginRegistry.qml" \
+    "$shell_fork_dir/services/PluginRegistry.qml" \
     "$installed_share/omarchy-shell/services/PluginRegistry.qml"
   sudo install -m 0644 \
-    "$project_dir/src/frankenstein/omarchy-shell/plugins/menu/Menu.qml" \
+    "$shell_fork_dir/plugins/menu/Menu.qml" \
     "$installed_share/omarchy-shell/plugins/menu/Menu.qml"
   "$project_dir/src/libexec/frankenstein-kde-bar-compat" \
     /usr/share/omarchy/shell/plugins/bar/Bar.qml \

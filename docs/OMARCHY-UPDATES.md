@@ -50,6 +50,46 @@ before any normal Omarchy update; do not bypass migrations or weaken safeguards.
 
 ---
 
+# November 28 continuation — Omarchy 4.5.0 build-level support
+
+Omarchy 4.5.0 is now a build candidate. **It is not a validated runtime target:**
+setup, the KDE bar adapter and automatic recovery stay disabled on 4.5.0 until a
+runtime stack is tested and recorded in `validated_stacks`. Nothing was installed
+on a host.
+
+Changes:
+
+- Add `4.5.0` to `omarchy_candidates` and a `omarchy-4.5.0-shell-v1` contract
+  with all 279 shell files from the signed `omarchy-4.5.0-3` package (signature
+  verified, package SHA-256
+  `bfe75d086c8b5c919280372afdd72e8cc7b0f66745f052d826b5a588fdad33eb`). The
+  installed 4.5.0 shell matched the package byte for byte.
+- Rebase Frankenstein's three modified Omarchy files onto 4.5.0 in
+  `src/frankenstein/omarchy-shell-4.5/`. The 4.0.x copies are unchanged. A
+  three-way merge applied `shell.qml` and `PluginRegistry.qml` cleanly;
+  `Menu.qml` needed two hand resolutions next to 4.5's new language and
+  "settled" state: the profile overlay properties and the overlay merge in
+  `rebuildItemsFromSources(skipGuards)`. The overlay file now loads through
+  4.5's `MenuModel.keepMenuRows`, so a malformed overlay keeps its previous
+  rows like the user extension does.
+- Each shell contract names its `shell_fork`; `frankenstein-compatibility
+  inspect` reports it, and both the PKGBUILD and the source installer install
+  the matching set.
+- The `menu-provider` capability now requires `function
+  rebuildItemsFromSources(` because 4.5.0 added an optional `skipGuards`
+  parameter; the adapter's call without arguments works on both.
+
+Static review notes for the runtime validation still to do:
+
+- 4.5.0's `shell.qml` imports `Quickshell.Hyprland`. The stock 4.5.0 shell
+  already loads in Plasma Wayland with only a missing
+  `HYPRLAND_INSTANCE_SIGNATURE` warning; check the filtered shell does the same.
+- The KDE bar transform applies to the rewritten 4.5.0 `Bar.qml` and changes
+  the same four lines as on 4.0.6; the result has not been loaded at runtime.
+- 76 shell files were added or removed and 114 changed since 4.0.6.
+
+---
+
 # October 24 continuation — uninstalled 0.1.0-17 source candidate
 
 The current development checkout is a source-only revision of the previous

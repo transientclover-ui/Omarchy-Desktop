@@ -195,6 +195,33 @@ class Compatibility(unittest.TestCase):
             self.assertFalse(self.report()['runtime_in_candidate_matrix'])
             self.assertEqual(self.report()['integrations']['build']['state'], 'disabled')
 
+    def test_omarchy_45_is_build_eligible_only_and_selects_its_shell_files(self):
+        # Your host's exact stack: candidate versions, reviewed 4.5.0 contract,
+        # but no runtime validation, so only build becomes available.
+        contract = next(c for c in self.policy['shell_contracts'] if c['id'] == 'omarchy-4.5.0-shell-v1')
+        self.policy['shell_contracts'] = [dict(contract, files=self.policy['shell_contracts'][0]['files'])]
+        self.versions = {'omarchy': '4.5.0-3', 'plasma-workspace': '6.8.1-1',
+                         'kwin': '6.8.1-1', 'qt6-base': '6.12.0-3',
+                         'qt6-declarative': '6.12.0-2', 'quickshell': '0.3.2.r7.g2b4501a-1'}
+        report = self.report()
+        self.assertEqual(report['shell_contract'], 'omarchy-4.5.0-shell-v1')
+        self.assertEqual(report['shell_fork'], 'omarchy-shell-4.5')
+        self.assertEqual(report['integrations']['build']['state'], 'supported')
+        for feature in ('setup', 'automatic-recovery', 'filtered-shell'):
+            self.assertEqual(report['integrations'][feature]['state'], 'disabled')
+
+    def test_every_contract_names_existing_shell_files(self):
+        for contract in POLICY['shell_contracts']:
+            fork = ROOT / 'src/frankenstein' / contract['shell_fork']
+            for name in ('shell.qml', 'services/PluginRegistry.qml', 'plugins/menu/Menu.qml'):
+                self.assertTrue((fork / name).is_file(), f"{contract['id']}: {fork / name}")
+            self.assertIn('shell.qml', contract['files'])
+
+    def test_menu_provider_capability_accepts_both_signatures(self):
+        symbol = POLICY['capabilities']['menu-provider']['symbols'][0]
+        self.assertIn(symbol, 'function rebuildItemsFromSources() {')
+        self.assertIn(symbol, 'function rebuildItemsFromSources(skipGuards) {')
+
     def test_versions(self):
         self.assertEqual(MODEL['version']('2:4.0.5-2'), '4.0.5')
         for bad in ('', 'v4.0.5', '4.0.5;sh', '0.3.2.r7.g2b4501a-1'):

@@ -123,14 +123,25 @@ Item {
         state.chmod(0o640)
         os.utime(state, (1700000000, 1700000000))
     put(root, 'mock/pacman', '''#!/bin/bash
+# Answers by package name so the checker's query order and package set may
+# grow; the versions are the validated stack in the shipped policy.
 case "$*" in
-  '-Q omarchy') echo 'omarchy 4.0.4-1';;
-  '-Q omarchy plasma-workspace qt6-base qt6-declarative quickshell')
-    printf '%s\\n' 'omarchy 4.0.4-1' 'plasma-workspace 6.7.4-3' 'qt6-base 6.11.2-3' 'qt6-declarative 6.11.2-1' 'quickshell 0.3.1-1';;
-  '-Q frankenstein-core'|'-Q frankenstein-kde') [[ ${STANDALONE:-0} == 0 ]];;
-  '-Qq') printf '%s\\n' omarchy frankenstein-core frankenstein-kde;;
-  *) exit 90;;
+  '-Q frankenstein-core'|'-Q frankenstein-kde') [[ ${STANDALONE:-0} == 0 ]]; exit;;
+  '-Qq') printf '%s\\n' omarchy frankenstein-core frankenstein-kde; exit;;
 esac
+[[ $1 == -Q && $# -gt 1 ]] || exit 90
+shift
+for package; do
+  case $package in
+    omarchy) echo 'omarchy 4.0.4-1';;
+    plasma-workspace) echo 'plasma-workspace 6.7.4-3';;
+    kwin) echo 'kwin 6.7.4-7';;
+    qt6-base) echo 'qt6-base 6.11.2-3';;
+    qt6-declarative) echo 'qt6-declarative 6.11.2-1';;
+    quickshell) echo 'quickshell 0.3.1-1';;
+    *) exit 90;;
+  esac
+done
 ''', True)
     put(root, 'mock/sudo', '''#!/bin/bash
 [[ $1 == -v ]] && exit 0

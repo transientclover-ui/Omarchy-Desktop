@@ -2,6 +2,7 @@
 """Tests for full-update-first Frankenstein package installation."""
 
 import os
+import shlex
 from pathlib import Path
 import shutil
 import subprocess
@@ -57,11 +58,11 @@ esac
 
     def stage_installer(self):
         text = INSTALLER.read_text()
-        text = text.replace("/run/reboot-required", str(self.reboot_marker))
-        text = text.replace("/usr/lib/modules", str(self.modules))
+        text = text.replace("/run/reboot-required", shlex.quote(str(self.reboot_marker)))
+        text = text.replace("/usr/lib/modules", shlex.quote(str(self.modules)))
         text = text.replace(
             "command -v frankenstein >/dev/null 2>&1",
-            f"[[ -x {self.tools / 'frankenstein'} ]]",
+            f"[[ -x {shlex.quote(str(self.tools / 'frankenstein'))} ]]",
         )
         self.installer = self.work / "install-frankenstein.sh"
         self.installer.write_text(text)

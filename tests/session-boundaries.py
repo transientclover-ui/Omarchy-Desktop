@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise adapter boundaries without touching the session or installation."""
 import os
+import shlex
 from pathlib import Path
 import subprocess
 import tempfile
@@ -9,7 +10,7 @@ import unittest
 SOURCE = (Path(__file__).resolve().parents[1] / 'src/bin/frankenstein-shell-adapter').read_text()
 FUNCTIONS = SOURCE[SOURCE.index('capabilities() {'):SOURCE.index('open_terminal() {')]
 
-FUNCTIONS = FUNCTIONS.replace('sibling=$(dirname -- \"${BASH_SOURCE[0]}\")/frankenstein-capabilities', 'sibling=' + str(Path(__file__).resolve().parents[1] / 'src/bin/frankenstein-capabilities'))
+FUNCTIONS = FUNCTIONS.replace('sibling=$(dirname -- \"${BASH_SOURCE[0]}\")/frankenstein-capabilities', 'sibling=' + shlex.quote(str(Path(__file__).resolve().parents[1] / 'src/bin/frankenstein-capabilities')))
 
 FUNCTIONS = FUNCTIONS.replace('compatibility=$(dirname -- \"${BASH_SOURCE[0]}\")/frankenstein-compatibility',
     'compatibility="${TEST_COMPATIBILITY:?test must supply isolated compatibility fixture}"')

@@ -49,6 +49,17 @@ profile_value() {
                 self.assertEqual(result.returncode == 0, accepted, result.stderr)
                 if accepted:
                     self.assertEqual(result.stdout, 'launched:plasma')
+                else:
+                    # 78 is the unit's RestartPreventExitStatus; 1 would loop.
+                    self.assertEqual(result.returncode, 78, result.stderr)
+            env = dict(os.environ, XDG_CURRENT_DESKTOP='KDE', TEST_COMPATIBILITY=str(compatibility), PATH=directory + ':' + os.environ['PATH'])
+            Path(directory, 'disabled').write_text('')
+            result = subprocess.run(['bash', '-c', 'set -euo pipefail\n' + FUNCTIONS + body + '\nrun_shell plasma'], env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 78, result.stderr)
+            self.assertEqual(result.stdout, '')
+            Path(directory, 'disabled').unlink()
+            result = subprocess.run(['bash', '-c', 'set -euo pipefail\n' + FUNCTIONS + body + '\nrun_shell missing-profile'], env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 78, result.stderr)
 
     def test_unvalidated_or_missing_checker_does_not_launch(self):
         with tempfile.TemporaryDirectory() as directory:

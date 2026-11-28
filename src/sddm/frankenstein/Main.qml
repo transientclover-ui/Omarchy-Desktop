@@ -144,7 +144,7 @@ Rectangle {
         font.pixelSize: 24
         ToolTip.visible: hovered
         ToolTip.text: qsTr("Background settings")
-        KeyNavigation.tab: username
+        KeyNavigation.tab: sessionSelector
 
         background: Rectangle {
             radius: 12

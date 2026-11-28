@@ -79,7 +79,7 @@ esac
             rollback.check('SHELL_MODE=preserve' in record.read_text(), 'mode not recorded', result)
             for command in ('run', 'enable', 'disable'):
                 blocked = rollback.run(root, 'adapter', arguments=[command])
-                rollback.check(blocked.returncode == 1 and 'existing Omarchy shell is preserved' in blocked.stderr,
+                rollback.check(blocked.returncode == (78 if command == 'run' else 1) and 'existing Omarchy shell is preserved' in blocked.stderr,
                                'adapter could replace preserved shell', blocked)
             checked = rollback.run(root, 'adapter', arguments=['check'])
             rollback.check(checked.returncode == (0 if enabled else 1) and

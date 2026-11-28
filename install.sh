@@ -482,7 +482,11 @@ fi
 
 [[ ! -e $system_state_dir/current && ! -L $system_state_dir/current ]] || {
   echo "Frankenstein already has an active installation record." >&2
-  echo "Run ./uninstall.sh before reinstalling." >&2
+  if [[ $package_managed == true ]]; then
+    echo "Run frankenstein uninstall before reinstalling." >&2
+  else
+    echo "Run ./uninstall.sh before reinstalling." >&2
+  fi
   exit 1
 }
 

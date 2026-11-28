@@ -62,18 +62,18 @@ run_shell() {
   local profile=${1:-}
   [[ -n $profile && -r $profile_dir/$profile.json ]] || {
     echo "No supported Omarchy Shell profile for $(desktop_environment)." >&2
-    return 1
+    return 78
   }
   [[ ! -e $disabled_file ]] || {
     echo "Frankenstein Omarchy Shell integration is disabled." >&2
-    return 1
+    return 78
   }
 
   local expected_desktop allow_plugins no_bar
   expected_desktop=$(profile_value "$profile" '.desktop')
   [[ $expected_desktop == KDE && $(capabilities session-name) == plasma ]] || {
     echo "Profile $profile requires $expected_desktop." >&2
-    return 1
+    return 78
   }
   allow_plugins=$(profile_value "$profile" '.shell.enabledPlugins | join(",")')
   [[ -n $allow_plugins ]] || allow_plugins=__none__
@@ -315,7 +315,11 @@ check_preserved_shell() {
   [[ $state == active && $ping == ok && $count == 1 ]]
 }
 
-shell_mode=$(installed_shell_mode) || exit 1
+# The unit restarts on failure except for 78 (RestartPreventExitStatus), so
+# every refusal on the run path must use 78 or the service loops all session.
+refusal=1
+[[ ${1:-} != run ]] || refusal=78
+shell_mode=$(installed_shell_mode) || exit "$refusal"
 case ${1:-} in
   shell-mode) echo "$shell_mode"; exit 0 ;;
   shell-status)
@@ -342,7 +346,7 @@ if [[ $shell_mode == preserve ]]; then
   case ${1:-} in
     run|enable|disable|bar)
       echo "Your existing Omarchy shell is preserved. Frankenstein will not start, stop or replace it." >&2
-      exit 1
+      exit "$refusal"
       ;;
     check) check_preserved_shell; exit $? ;;
     status) systemctl --user is-active omarchy-shell.service; exit $? ;;

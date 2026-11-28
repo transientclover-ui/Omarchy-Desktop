@@ -65,6 +65,28 @@ class BackgroundTests(unittest.TestCase):
         self.assertNotIn("Omarchy", qml)
         self.assertTrue((THEME / "backgrounds/vaporwave-default.png").is_file())
 
+    def test_keyboard_tab_cycle_reaches_every_control(self):
+        import re
+        qml = (THEME / "Main.qml").read_text()
+        tab, backtab, current = {}, {}, None
+        for line in qml.splitlines():
+            found = re.match(r"\s*id: (\w+)\s*$", line)
+            if found:
+                current = found[1]
+            found = re.match(r"\s*KeyNavigation\.(tab|backtab): (\w+)\s*$", line)
+            if found:
+                (tab if found[1] == "tab" else backtab)[current] = found[2]
+        order, item = [], "settingsButton"
+        while item not in order:
+            order.append(item)
+            item = tab[item]
+        self.assertEqual(item, "settingsButton", "Tab must cycle back to the start")
+        self.assertIn("sessionSelector", order, "keyboard users must reach the session picker")
+        self.assertEqual(set(order), set(tab), "a control with Tab navigation is skipped")
+        for source, target in tab.items():
+            if target in backtab:
+                self.assertEqual(backtab[target], source, f"Shift+Tab from {target} must return to {source}")
+
     def test_writer_stages_content_and_updates_fixed_override(self):
         root = self.fixture_root()
         tools = self.tool_dir()

@@ -62,8 +62,21 @@ with tempfile.TemporaryDirectory() as directory:
     assert 'omarchy.background' in json.loads(config.read_text())['disabledPlugins']
     run('remove')
     config.write_text('{broken')
-    run('session', good=False)
+    # Startup hooks must not block the stock shell: warn, change nothing, exit 0.
+    run('session')
+    run('restore')
     assert config.read_text() == '{broken'
+    config.unlink()
+    run('session')
+    assert not config.exists()
+    config.write_text('{"bar":{}}')
+    run('session')
+    marker = root / 'state/frankenstein/plasma-wallpaper/owned-disable.json'
+    marker.write_text('{}')  # Incomplete marker from an interrupted write.
+    run('session', desktop='Hyprland')
+    assert json.loads(config.read_text()) == {'bar': {}, 'disabledPlugins': []}
+    assert not marker.exists()
+    config.write_text('{"bar":{}}')
     run('install', desktop='Hyprland', good=False)
     assert not dropin.exists()
 print('PASS: Plasma/Hyprland/X11 transitions, backups, idempotency, user preferences and invalid config')

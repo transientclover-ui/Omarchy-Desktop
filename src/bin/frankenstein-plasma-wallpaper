@@ -67,9 +67,12 @@ def restore():
     if not MARKER.exists():
         return
     marker = json.loads(MARKER.read_text())
+    if not isinstance(marker, dict):
+        raise ValueError('Wallpaper ownership marker must contain an object')
     data = read_config()
     data['disabledPlugins'] = [value for value in data.get('disabledPlugins', []) if value != PLUGIN]
-    if not data['disabledPlugins'] and not marker['hadDisabledPlugins']:
+    # An incomplete marker cannot prove the key was absent; keep it.
+    if not data['disabledPlugins'] and marker.get('hadDisabledPlugins') is False:
         del data['disabledPlugins']
     write_config(data)
     MARKER.unlink()
@@ -122,8 +125,17 @@ def main():
 
 
 if __name__ == '__main__':
+    # session/restore run as ExecStartPre/ExecStopPost of the stock shell. A
+    # failure there must never keep the user's shell from starting, so report
+    # it and leave shell.json as it is. install/remove stay strict.
+    hook = sys.argv[1:] in (['session'], ['restore'])
     try:
         main()
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError,
+            subprocess.CalledProcessError) as error:
+        if hook:
+            print('frankenstein-plasma-wallpaper: ' + str(error) +
+                  '; shell.json left unchanged, shell start continues', file=sys.stderr)
+            sys.exit(0)
         print(str(error), file=sys.stderr)
         sys.exit(1)

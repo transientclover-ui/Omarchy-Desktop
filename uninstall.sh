@@ -194,6 +194,12 @@ fi
 sudo rm -f \
   /etc/systemd/system/omarchy-desktop-manager-default.path \
   /etc/systemd/system/omarchy-desktop-manager-default.service
+# The lock-screen copy is per user; other users' copies are removed at their
+# next Plasma login while the packaged hook remains.
+if [[ -x /usr/bin/frankenstein-kde-lockscreen ]]; then
+  /usr/bin/frankenstein-kde-lockscreen remove ||
+    echo "Warning: could not remove the Frankenstein lock-screen copy." >&2
+fi
 if [[ ${PACKAGE_MANAGED:-false} != true ]]; then
   sudo rm -f \
     /usr/lib/systemd/system/omarchy-desktop-manager-default.path \
@@ -205,6 +211,8 @@ if [[ ${PACKAGE_MANAGED:-false} != true ]]; then
     /usr/bin/omarchy-default-desktop \
     /usr/bin/frankenstein-settings \
     /usr/bin/frankenstein-kde-soft-defaults \
+    /usr/bin/frankenstein-kde-lockscreen \
+    /etc/xdg/plasma-workspace/env/frankenstein-kde-lockscreen.sh \
     /usr/bin/frankenstein-background \
     /usr/libexec/frankenstein-background-writer \
     /usr/lib/frankenstein/installer-state \

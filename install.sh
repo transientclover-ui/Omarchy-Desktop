@@ -107,6 +107,8 @@ rollback_partial_install() {
       /usr/bin/omarchy-default-desktop \
       /usr/bin/frankenstein-settings \
       /usr/bin/frankenstein-kde-soft-defaults \
+      /usr/bin/frankenstein-kde-lockscreen \
+      /etc/xdg/plasma-workspace/env/frankenstein-kde-lockscreen.sh \
       /usr/bin/frankenstein-background \
       /usr/lib/frankenstein/set-default \
       /usr/libexec/frankenstein-background-writer \
@@ -254,6 +256,8 @@ if [[ $package_managed == true ]]; then
     /usr/bin/omarchy-default-desktop
     /usr/bin/frankenstein-settings
     /usr/bin/frankenstein-kde-soft-defaults
+    /usr/bin/frankenstein-kde-lockscreen
+    /etc/xdg/plasma-workspace/env/frankenstein-kde-lockscreen.sh
     /usr/bin/frankenstein-background
     /usr/libexec/frankenstein-background-writer
     /usr/lib/frankenstein/set-default
@@ -308,6 +312,8 @@ else
     "$project_dir/src/bin/omarchy-default-desktop"
     "$project_dir/src/bin/frankenstein-settings"
     "$project_dir/src/bin/frankenstein-kde-soft-defaults"
+    "$project_dir/src/bin/frankenstein-kde-lockscreen"
+    "$project_dir/src/frankenstein/frankenstein-kde-lockscreen.sh"
     "$project_dir/src/bin/frankenstein-background"
     "$project_dir/src/libexec/frankenstein-background-writer"
     "$project_dir/src/libexec/omarchy-desktop-manager-set-default"
@@ -797,6 +803,10 @@ if [[ $package_managed != true ]]; then
     /usr/bin/frankenstein-settings
   sudo install -m 0755 "$project_dir/src/bin/frankenstein-kde-soft-defaults" \
     /usr/bin/frankenstein-kde-soft-defaults
+  sudo install -m 0755 "$project_dir/src/bin/frankenstein-kde-lockscreen" \
+    /usr/bin/frankenstein-kde-lockscreen
+  sudo install -Dm0644 "$project_dir/src/frankenstein/frankenstein-kde-lockscreen.sh" \
+    /etc/xdg/plasma-workspace/env/frankenstein-kde-lockscreen.sh
   sudo install -m 0755 "$project_dir/src/bin/frankenstein-background" \
     /usr/bin/frankenstein-background
   sudo install -m 0755 "$project_dir/src/libexec/frankenstein-background-writer" \

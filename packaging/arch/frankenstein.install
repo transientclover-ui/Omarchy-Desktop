@@ -17,3 +17,17 @@ pre_remove() {
     and only then remove them.
 MSG
 }
+
+# frankenstein-kde's login hook keeps a per-user copy of Plasma's desktop shell
+# package (lock screen without the Sleep button). Once the hook is gone the copy
+# would go stale on the next Plasma update, so remove every copy it marked.
+# Per-user shell packages without the marker are not Frankenstein's.
+post_remove() {
+  local dir
+  for dir in /root/.local/share /home/*/.local/share; do
+    dir=$dir/plasma/shells/org.kde.plasma.desktop
+    [ -f "$dir/.frankenstein-kde-lockscreen" ] || continue
+    rm -rf -- "$dir"
+    echo "Removed the Frankenstein lock-screen copy at $dir" >&2
+  done
+}

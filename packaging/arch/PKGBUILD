@@ -30,6 +30,8 @@ _local_sources=(
   "frankenstein-shell-restart::../../src/bin/frankenstein-shell-restart"
   "frankenstein-settings::../../src/bin/frankenstein-settings"
   "frankenstein-kde-soft-defaults::../../src/bin/frankenstein-kde-soft-defaults"
+  "frankenstein-kde-lockscreen::../../src/bin/frankenstein-kde-lockscreen"
+  "frankenstein-kde-lockscreen.sh::../../src/frankenstein/frankenstein-kde-lockscreen.sh"
   "omarchy-default-desktop::../../src/bin/omarchy-default-desktop"
   "omarchy-desktop-manager-set-default::../../src/libexec/omarchy-desktop-manager-set-default"
   "frankenstein-diagnostics::../../src/libexec/frankenstein-diagnostics"
@@ -114,6 +116,8 @@ sha256sums=('9cfb615450384be18fb4367dd441f80872485603cf81699b0e8b018c66e6288c'
             '7d5d614566c812f5b3ddf21b626218fa07d2e00b53debc25d8f1047edf3892af'
             '5993843c05b1631623e4ab7a4e4feb08096488c4593e0c555c772b760713b5ad'
             '43954dac80b5618babe0e56c85562ac89d75e1359edb718b21df3598a580442e'
+            '7f8dd3dd2b1f47153d56e33446ea9d3fa78ffdb3b0a5bc813cc57b11e80165f2'
+            'a03dbf05eb5e27c455d04e8b47aa8fde6af643ee2c2cf6e4b1def4f6b1883579'
             'a027b97907dcfbecf655892208531468cc0b9fc2047cfffe17d75aa11614bb92'
             '23d1181e1449fa1b2f1dd58868b0a84349d770b5ff950f9b8b3b023d010bde67'
             'a57b10579d563329dd05e770abc42e7cea765241b9105188efb76c9a0f44dc4a'
@@ -228,6 +232,10 @@ package_frankenstein-kde() {
     "$pkgdir/usr/bin/frankenstein-shell-adapter"
   install -Dm0755 "$srcdir/frankenstein-kde-soft-defaults" \
     "$pkgdir/usr/bin/frankenstein-kde-soft-defaults"
+  install -Dm0755 "$srcdir/frankenstein-kde-lockscreen" \
+    "$pkgdir/usr/bin/frankenstein-kde-lockscreen"
+  install -Dm0644 "$srcdir/frankenstein-kde-lockscreen.sh" \
+    "$pkgdir/etc/xdg/plasma-workspace/env/frankenstein-kde-lockscreen.sh"
   install -Dm0755 "$srcdir/frankenstein-plasma-wallpaper" \
     "$pkgdir/usr/bin/frankenstein-plasma-wallpaper"
   install -Dm0755 "$srcdir/frankenstein-background" \

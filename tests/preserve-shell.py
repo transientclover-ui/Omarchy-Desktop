@@ -11,9 +11,16 @@ rollback = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rollback)
 
 
+# The standalone installer adds Frankenstein's own Plasma login hook under /etc;
+# the snapshots guard the existing SDDM and system settings around it.
+OWN_ETC_FILES = {'xdg/plasma-workspace/env/frankenstein-kde-lockscreen.sh'}
+
+
 def snapshot(root):
     entries = {}
     for path in sorted(root.rglob('*')):
+        if str(path.relative_to(root)) in OWN_ETC_FILES:
+            continue
         if path.is_symlink():
             entries[str(path.relative_to(root))] = ('link', str(path.readlink()))
         elif path.is_file():

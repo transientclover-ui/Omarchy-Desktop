@@ -83,6 +83,8 @@ Item {
         'src/bin/frankenstein-shell-adapter': 'usr/bin/frankenstein-shell-adapter',
         'src/bin/frankenstein-settings': 'usr/bin/frankenstein-settings',
         'src/bin/frankenstein-kde-soft-defaults': 'usr/bin/frankenstein-kde-soft-defaults',
+        'src/bin/frankenstein-kde-lockscreen': 'usr/bin/frankenstein-kde-lockscreen',
+        'src/frankenstein/frankenstein-kde-lockscreen.sh': 'etc/xdg/plasma-workspace/env/frankenstein-kde-lockscreen.sh',
         'src/bin/frankenstein-background': 'usr/bin/frankenstein-background',
         'src/libexec/frankenstein-background-writer': 'usr/libexec/frankenstein-background-writer',
         'src/bin/omarchy-default-desktop': 'usr/bin/omarchy-default-desktop',
@@ -286,6 +288,7 @@ echo validate-sddm >>/var/operation-order
             'omarchy-default-desktop',
             'frankenstein-settings',
             'frankenstein-kde-soft-defaults',
+            'frankenstein-kde-lockscreen',
             'frankenstein-background',
         ):
             (root / 'usr/bin' / name).unlink()

@@ -99,8 +99,9 @@ Before mutation it creates:
 
 The backups include relevant SDDM files and state, both session entries, the
 complete Omarchy configuration tree, and selected KDE configuration. Setup does
-not modify existing KDE panels, wallpaper, shortcuts, KWin, lock-screen, input
-settings, or meaningful appearance choices. On a fresh account only, the
+not modify existing KDE panels, wallpaper, shortcuts, KWin, lock-screen settings,
+input settings, or meaningful appearance choices; the lock screen's Sleep button
+is hidden as described below. On a fresh account only, the
 experimental package uses normal KDE tools once to initialize the project color
 scheme, wallpaper, available Qt `Windows` application style, and X.Org
 Whiteglass cursor. It does not alter panel layout or install a look-and-feel
@@ -116,6 +117,21 @@ no wallpaper choice exists. The permissively licensed X.Org Whiteglass cursor
 theme is selected only when no cursor preference exists. A marker under
 `~/.local/state/frankenstein/` prevents later setup runs or logins from
 reapplying defaults. Users remain free to change every initialized value.
+
+The experimental package also hides the Sleep button on the KDE lock screen.
+Pressing it while the PC is already suspending queues a second suspend, so the
+PC goes back to sleep right after waking. Plasma has no setting for the button,
+so `/etc/xdg/plasma-workspace/env/frankenstein-kde-lockscreen.sh` runs
+`frankenstein-kde-lockscreen apply` at every Plasma login. It rebuilds a copy
+of the stock desktop shell package in
+`~/.local/share/plasma/shells/org.kde.plasma.desktop` with only that button
+changed. The copy holds real files, because Plasma rejects shell files that
+resolve outside it and would fall back to a bare lock screen and a broken
+shutdown dialog. A marker file identifies the copy; a per-user shell package
+without it is never touched. If the stock lock screen changes shape, the copy
+is removed and the stock lock screen is used. `frankenstein uninstall` removes
+the copy for the current user, other users' copies go at their next Plasma
+login, and removing the packages removes every marked copy under `/home`.
 
 Memphis98 is not packaged because authoritative redistribution permission
 could not be established. The distro/KDE icon default remains in place rather

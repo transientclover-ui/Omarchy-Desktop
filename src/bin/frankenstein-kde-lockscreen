@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Frankenstein contributors
+# SPDX-License-Identifier: MIT
+
+# Hide the Sleep button on the KDE lock screen.
+#
+# Pressing Sleep on the lock screen while the PC is already suspending makes
+# logind queue a second suspend, so the PC goes back to sleep right after it
+# wakes. Plasma has no setting for the button, so this builds a per-user copy
+# of the stock desktop shell package in
+# ${XDG_DATA_HOME:-~/.local/share}/plasma/shells/org.kde.plasma.desktop with
+# lockscreen/LockScreenUi.qml patched.
+#
+# The copy holds real files. Plasma refuses shell files that resolve outside
+# the per-user package ("Path traversal attempt detected"), so a symlinked copy
+# makes the lock screen fall back to a bare built-in locker and breaks the
+# logout/shutdown dialog.
+#
+# Plasma runs /etc/xdg/plasma-workspace/env/frankenstein-kde-lockscreen.sh at
+# every login, which calls "apply" so the copy follows Plasma updates. While no
+# Frankenstein setup is recorded (/var/lib/frankenstein/current), "apply"
+# removes the copy instead, so "frankenstein uninstall" undoes it. A copy
+# this tool made carries a marker file; a per-user shell package without the
+# marker belongs to the user and is never touched.
+#
+#   apply   build or rebuild the copy (removes it if the stock file changed)
+#   remove  remove the copy if this tool made it
+#   status  print "active", "inactive" or "foreign"
+
+set -euo pipefail
+
+readonly stock=${FRANKENSTEIN_STOCK_PLASMA_SHELL:-/usr/share/plasma/shells/org.kde.plasma.desktop}
+readonly target="${XDG_DATA_HOME:-$HOME/.local/share}/plasma/shells/org.kde.plasma.desktop"
+readonly marker=.frankenstein-kde-lockscreen
+readonly ui=contents/lockscreen/LockScreenUi.qml
+readonly setup_record=${FRANKENSTEIN_SETUP_RECORD:-/var/lib/frankenstein/current}
+
+usage() {
+  echo "Usage: frankenstein-kde-lockscreen apply|remove|status" >&2
+  exit 64
+}
+
+status() {
+  if [[ -f $target/$marker ]]; then
+    echo active
+  elif [[ -e $target || -L $target ]]; then
+    echo foreign
+  else
+    echo inactive
+  fi
+}
+
+remove_own() {
+  [[ $(status) == active ]] || return 0
+  rm -rf -- "$target"
+}
+
+apply() {
+  case $(status) in
+    foreign)
+      echo "Leaving $target alone: it was not made by Frankenstein." >&2
+      return 0
+      ;;
+  esac
+  if [[ ! -e $setup_record && ! -L $setup_record ]] || [[ ! -f $stock/$ui ]]; then
+    remove_own
+    return 0
+  fi
+
+  mkdir -p -- "${target%/*}"
+  work=$(mktemp -d "$target.frankenstein.XXXXXX")
+  trap 'rm -rf -- "$work"' EXIT
+
+  # -L: dereference, so no file in the copy resolves outside it.
+  cp -rL -- "$stock/." "$work/"
+  sed -e 's|onClicked: sessionManagement\.suspend()$|onClicked: {}|' \
+      -e 's|visible: sessionManagement\.canSuspend$|visible: false|' \
+      -- "$stock/$ui" >"$work/$ui"
+
+  # Both edits must apply exactly once, else keep the stock lock screen.
+  if grep -q -e 'sessionManagement\.suspend()$' \
+       -e 'visible: sessionManagement\.canSuspend$' -- "$work/$ui" ||
+     [[ $(diff -- "$stock/$ui" "$work/$ui" | grep -c '^>' || :) != 2 ]]; then
+    echo "Stock lock screen changed; keeping it unmodified." >&2
+    remove_own
+    return 0
+  fi
+
+  printf 'Made by frankenstein-kde-lockscreen; rebuilt at every Plasma login.\n' \
+    >"$work/$marker"
+  remove_own
+  mv -T -- "$work" "$target"
+}
+
+[[ $# -eq 1 ]] || usage
+case $1 in
+  apply) apply ;;
+  remove) remove_own ;;
+  status) status ;;
+  *) usage ;;
+esac

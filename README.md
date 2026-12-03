@@ -35,6 +35,10 @@ defaults, and uncertain ownership is reported instead of guessed.
   Qt's available `Windows` application style and X.Org Whiteglass cursor once.
   Existing choices win, and the one-shot initializer never reconciles or
   reapplies a changed setting.
+- The KDE lock screen hides its Sleep button, which could otherwise queue a
+  second suspend and send the PC back to sleep right after waking. A per-user
+  copy of the stock lock screen is rebuilt at each Plasma login and removed on
+  uninstall.
 - The complete visual identity is declared in
   `/usr/share/frankenstein/presets/dusk-9x.json`; assets, functional shell
   integration, and user-owned runtime configuration remain separate.

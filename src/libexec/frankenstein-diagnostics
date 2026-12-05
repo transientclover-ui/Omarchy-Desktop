@@ -334,6 +334,18 @@ def ownership(
     return result
 
 
+def inspect_display_manager(root: Path) -> dict[str, Any]:
+    """Name the unit behind display-manager.service without resolving it live."""
+    alias = rooted(root, "/etc/systemd/system/display-manager.service")
+    if not alias.is_symlink():
+        return {"unit": None}
+    try:
+        target = os.readlink(alias)
+    except OSError:
+        return {"unit": None}
+    return {"unit": Path(target).name}
+
+
 def report(root: Path, home: Path) -> dict[str, Any]:
     findings: list[dict[str, Any]] = []
     sddm = inspect_sddm(root, findings)
@@ -355,6 +367,21 @@ def report(root: Path, home: Path) -> dict[str, Any]:
         theme_dir / "Main.qml"
     ).is_file()
     theme_active = sddm["theme"] == "frankenstein"
+    display_manager = inspect_display_manager(root)
+    unit = display_manager["unit"]
+    if theme_installed and unit and unit != "sddm.service":
+        # Omarchy 4.6 replaced SDDM with greetd during its update; the SDDM
+        # configuration stays, but no SDDM greeter runs at login.
+        findings.append(
+            issue(
+                "warning",
+                "display-manager-not-sddm",
+                f"The display manager is {unit}, not SDDM, so the Frankenstein "
+                "greeter is not shown at login. To switch back: sudo systemctl "
+                f"enable --force sddm.service && sudo systemctl disable {unit}",
+                "/etc/systemd/system/display-manager.service",
+            )
+        )
     if theme_active and not theme_installed:
         findings.append(
             issue(
@@ -394,6 +421,7 @@ def report(root: Path, home: Path) -> dict[str, Any]:
         "summary": summary,
         "theme": {"installed": theme_installed, "active": theme_active},
         "sddm": sddm,
+        "display_manager": display_manager,
         "sessions": sessions,
         "state": state,
         "ownership": ownership(root, home, sessions, sddm),
@@ -408,6 +436,7 @@ def text_output(command: str, data: dict[str, Any]) -> str:
         f"{status['warnings']} warning(s)",
         f"SDDM theme: {data['sddm']['theme'] or 'not configured'} "
         f"(Frankenstein installed: {'yes' if data['theme']['installed'] else 'no'})",
+        f"Display manager: {data['display_manager']['unit'] or 'not detected'}",
         "Sessions:",
     ]
     for session in data["sessions"]:

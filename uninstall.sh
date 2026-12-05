@@ -221,6 +221,8 @@ if [[ ${PACKAGE_MANAGED:-false} != true ]]; then
     /usr/lib/frankenstein/adopt-kde-shell \
     /usr/lib/frankenstein/sddm-validate \
     /usr/lib/frankenstein/shell-profile \
+    /usr/lib/frankenstein/shell-owner \
+    /usr/lib/systemd/user/omarchy-shell.service.d/60-frankenstein-shell-owner.conf \
     /usr/lib/frankenstein/set-default \
     /usr/share/frankenstein/profiles/plasma.json \
     /usr/share/frankenstein/profiles/plasma-menu.jsonc \

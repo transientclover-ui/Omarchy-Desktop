@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Frankenstein contributors
+# SPDX-License-Identifier: MIT
+"""ExecCondition for a preserved omarchy-shell.service: avoid a second bar.
+
+Before Omarchy 4.6 the shell ran only from omarchy-shell.service, so a
+preserved service gave every desktop its bar. From 4.6 Hyprland starts the
+shell itself (omarchy-launch-shell in Omarchy's autostart), and the preserved
+service then starts a second copy there. This check skips the service in
+Hyprland only when Omarchy already launches the shell; Plasma and older
+Omarchy releases keep the service.
+
+Exit 0: start the service. Exit 1: skip it (systemd treats 1-254 as "skip").
+"""
+import os
+from pathlib import Path
+import sys
+
+LAUNCHER = 'omarchy-launch-shell'
+AUTOSTART_FILES = ('default/hypr/autostart.lua', 'default/hypr/autostart.conf')
+
+
+def desktops() -> set[str]:
+    return {name.strip().lower() for name in os.environ.get('XDG_CURRENT_DESKTOP', '').split(':') if name.strip()}
+
+
+def omarchy_launches_shell(omarchy_path: Path) -> bool:
+    for relative in AUTOSTART_FILES:
+        try:
+            text = (omarchy_path / relative).read_text(encoding='utf-8')
+        except (OSError, UnicodeError):
+            continue
+        for line in text.splitlines():
+            code = line.split('--', 1)[0] if relative.endswith('.lua') else line.split('#', 1)[0]
+            if LAUNCHER in code:
+                return True
+    return False
+
+
+def main() -> int:
+    if 'hyprland' not in desktops():
+        return 0
+    omarchy_path = Path(os.environ.get('OMARCHY_PATH') or '/usr/share/omarchy')
+    if omarchy_launches_shell(omarchy_path):
+        print('Hyprland already starts the Omarchy shell (omarchy-launch-shell); '
+              'skipping omarchy-shell.service to avoid a second bar.', file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

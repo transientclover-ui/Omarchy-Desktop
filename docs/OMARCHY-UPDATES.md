@@ -1,3 +1,46 @@
+# December 5 — Omarchy 4.6.0 update: double bar and greeter
+
+Updating a preserve-mode host from Omarchy 4.5 to 4.6.0 broke two things. Both
+were fixed by hand on that host first; this release ports the fixes. **4.6.0 is
+still not a build candidate or validated runtime target**:
+`frankenstein-compatibility inspect` reports it outside the candidate matrix.
+
+- **Two bars in Hyprland.** 4.6 starts the shell from Hyprland's autostart
+  (`omarchy-launch-shell` in `default/hypr/autostart.lua`). A preserved
+  `omarchy-shell.service` then starts a second copy there. Frankenstein now
+  ships `/usr/lib/systemd/user/omarchy-shell.service.d/60-frankenstein-shell-owner.conf`,
+  whose `ExecCondition=/usr/lib/frankenstein/shell-owner` skips the service only
+  in Hyprland and only when Omarchy's autostart launches the shell. Plasma and
+  older Omarchy releases keep the service. Because the drop-in is shipped
+  rather than written at setup, it also covers hosts that receive 4.6 after
+  Frankenstein was installed. The packages, the source installer, its rollback
+  and `uninstall.sh` install and remove it together with the check.
+- **Login screen replaced.** 4.6's migration `1795834060` installs greetd,
+  enables it with `systemctl enable --force greetd.service` and disables SDDM.
+  The SDDM configuration and the Frankenstein theme stay, but no SDDM greeter
+  runs. In line with the plan's "no automated live display-manager mutation",
+  Frankenstein does not switch it back by itself: diagnostics now report
+  `display-manager-not-sddm` (warning) when the Frankenstein theme is installed
+  and `display-manager.service` points elsewhere, with the command to restore
+  SDDM:
+
+  ```bash
+  sudo systemctl enable --force sddm.service && sudo systemctl disable greetd.service
+  ```
+
+  The migration only switches while SDDM is enabled and runs once, so later
+  updates do not switch it again. greetd can stay installed but disabled.
+  The same migration also replaces Plymouth with Omarchy's boot splash;
+  Frankenstein does not depend on Plymouth.
+
+Tests: `tests/shell-owner.py` (new) and three new cases in
+`tests/diagnostics.py`. On the host, the drop-in equivalent stopped the second
+bar in Hyprland, and SDDM with the Frankenstein greeter came back after a
+reboot. The Plasma side of the shell condition has not been checked on a live
+login yet.
+
+---
+
 # Verified 4.0.6 source review — October 24 follow-up
 
 Both Omarchy4.0.6-1 and settings4.0.6-1 payloads matched fresh repository size/hash

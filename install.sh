@@ -118,6 +118,8 @@ rollback_partial_install() {
       /usr/lib/frankenstein/adopt-kde-shell \
       /usr/lib/frankenstein/sddm-validate \
       /usr/lib/frankenstein/shell-profile \
+      /usr/lib/frankenstein/shell-owner \
+      /usr/lib/systemd/user/omarchy-shell.service.d/60-frankenstein-shell-owner.conf \
       /usr/lib/systemd/system/omarchy-desktop-manager-default.path \
       /usr/lib/systemd/system/omarchy-desktop-manager-default.service
     sudo rm -rf /usr/share/frankenstein/omarchy-shell
@@ -519,6 +521,8 @@ system_conflicting_paths=(
   /usr/lib/frankenstein/adopt-kde-shell
   /usr/lib/frankenstein/sddm-validate
   /usr/lib/frankenstein/shell-profile
+  /usr/lib/frankenstein/shell-owner
+  /usr/lib/systemd/user/omarchy-shell.service.d/60-frankenstein-shell-owner.conf
   /usr/share/frankenstein/omarchy-shell
   /usr/share/frankenstein/profiles/plasma.json
   /usr/share/frankenstein/profiles/plasma-menu.jsonc
@@ -834,6 +838,11 @@ if [[ $package_managed != true ]]; then
     /usr/lib/frankenstein/sddm-validate
   sudo install -m 0644 "$project_dir/src/lib/shell-profile.sh" \
     /usr/lib/frankenstein/shell-profile
+  sudo install -m 0755 "$project_dir/src/libexec/frankenstein-shell-owner" \
+    /usr/lib/frankenstein/shell-owner
+  sudo install -Dm0644 \
+    "$project_dir/src/systemd/omarchy-shell.service.d/60-frankenstein-shell-owner.conf" \
+    /usr/lib/systemd/user/omarchy-shell.service.d/60-frankenstein-shell-owner.conf
   sudo install -m 0644 "$project_dir/src/frankenstein/plasma-shell-profile.json" \
     "$installed_share/profiles/plasma.json"
   sudo install -m 0644 "$project_dir/src/frankenstein/plasma-menu.jsonc" \

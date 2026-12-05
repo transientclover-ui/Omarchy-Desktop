@@ -148,6 +148,54 @@ class DiagnosticsTests(unittest.TestCase):
                 },
             )
 
+    def frankenstein_theme(self, root: Path):
+        put(root, "/usr/share/sddm/themes/frankenstein/Main.qml", "Item {}\n")
+        put(root, "/usr/share/sddm/themes/frankenstein/metadata.desktop", "[SddmGreeterTheme]\n")
+
+    def display_manager(self, root: Path, unit: str):
+        alias = root / "etc/systemd/system/display-manager.service"
+        alias.parent.mkdir(parents=True, exist_ok=True)
+        alias.symlink_to(f"/usr/lib/systemd/system/{unit}")
+
+    def test_greetd_replacing_sddm_is_reported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.fixture(root)
+            self.frankenstein_theme(root)
+            self.display_manager(root, "greetd.service")
+            result, report = self.run_tool(root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(report["display_manager"], {"unit": "greetd.service"})
+            finding = [item for item in report["findings"] if item["code"] == "display-manager-not-sddm"]
+            self.assertEqual(len(finding), 1)
+            self.assertEqual(finding[0]["level"], "warning")
+            self.assertIn("sudo systemctl enable --force sddm.service", finding[0]["message"])
+            self.assertIn("disable greetd.service", finding[0]["message"])
+
+    def test_sddm_or_unknown_display_manager_is_quiet(self):
+        for unit in ("sddm.service", None):
+            with self.subTest(unit=unit), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                self.fixture(root)
+                self.frankenstein_theme(root)
+                if unit:
+                    self.display_manager(root, unit)
+                _, report = self.run_tool(root)
+                self.assertEqual(report["display_manager"], {"unit": unit})
+                self.assertNotIn(
+                    "display-manager-not-sddm", {item["code"] for item in report["findings"]}
+                )
+
+    def test_greetd_without_frankenstein_theme_is_quiet(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.fixture(root)
+            self.display_manager(root, "greetd.service")
+            _, report = self.run_tool(root)
+            self.assertNotIn(
+                "display-manager-not-sddm", {item["code"] for item in report["findings"]}
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

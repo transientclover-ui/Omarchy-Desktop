@@ -76,6 +76,8 @@ _local_sources=(
   "MIT.txt::../../LICENSES/MIT.txt"
   "THIRD_PARTY_NOTICES.md::../../THIRD_PARTY_NOTICES.md"
   "frankenstein-plasma-wallpaper::../../src/bin/frankenstein-plasma-wallpaper"
+  "frankenstein-shell-owner::../../src/libexec/frankenstein-shell-owner"
+  "60-frankenstein-shell-owner.conf::../../src/systemd/omarchy-shell.service.d/60-frankenstein-shell-owner.conf"
 )
 source=()
 for _source_spec in "${_local_sources[@]}"; do
@@ -116,7 +118,7 @@ build() {
 
 sha256sums=('7149d6e52e08e2c0f7dea1d33e49117889d0fdaaa2ec899dfad7bdc6def533fc'
             'b12b4ab4a10a209d1aa4b1e2c6d4f1f4c94ad4ce39c3e4e287a18bce486022eb'
-            '73f4581777c5037eb49a508dc68c8201e221f9ea7a96163363306dabf24a9519'
+            'a4539f2d96238622d734e532d5755e9a1a46e2799d7b5f0fb4af2511a721e262'
             '37173d533de6a1a9a736b37bd086debe88f7cd1a08e7a5b12a76afe3e21e9b63'
             'baeca230dc965ddd528cfbfd951c216797f7235f9b68e882e109c48d8b856e55'
             '238836493e7099f4f9cb52b4717e2f112f3f68fb1205140cd2831279143b8693'
@@ -124,8 +126,8 @@ sha256sums=('7149d6e52e08e2c0f7dea1d33e49117889d0fdaaa2ec899dfad7bdc6def533fc'
             '2328a0f12e729b7bdce158761edd48e8970c502353b77550a5d1f80cd78952e8'
             '57b88913fc48fdc549343350e8e96043d939f3b1304b83ddf5cc02caa92412d4'
             '5604a92658a0fdc9f7a048bb092741a96d58cb84540fbdcbb5828c6d5b307e11'
-            'bcfb09709b86db44bcad39eedbfd3de083691282ee7a131a420e4a52c864a11f'
-            'a9d462f9a9e90b3a53db8a2a467cfa1eff297717b8201cfd3111b71f09482a15'
+            'b44845d45fa9f86e897d2f20e44a6db9904d5e615ed71f7d618c6783b2752f09'
+            '9569b804ba8f64f90c0484eab4f43bb02ff2426ab0a1e8afb34e191cfb2e09d9'
             '098c163ace001166dcf7b5767204f2a7b5898935a1ba4b5377d66ce36baec128'
             '983d9c725d2716452f81a93b8fbaaa92b31e582569a594d8865b2e2c03dded62'
             '937473881a4cfcc85183c064e32771c9b774025ef8f5280c7de3ed7964cd9e29'
@@ -136,7 +138,7 @@ sha256sums=('7149d6e52e08e2c0f7dea1d33e49117889d0fdaaa2ec899dfad7bdc6def533fc'
             'a03dbf05eb5e27c455d04e8b47aa8fde6af643ee2c2cf6e4b1def4f6b1883579'
             'a027b97907dcfbecf655892208531468cc0b9fc2047cfffe17d75aa11614bb92'
             '23d1181e1449fa1b2f1dd58868b0a84349d770b5ff950f9b8b3b023d010bde67'
-            'a57b10579d563329dd05e770abc42e7cea765241b9105188efb76c9a0f44dc4a'
+            'cdafa01675e760a1a128f7ec203fc4c2dab86a0df0852a144ce15759f71babe7'
             '360ffac412f0130518c11f6b2e605b4596a130813c1f6c677583f0111598b0a8'
             'd3c45de8d59a9eb41611f0f8033143ac2c821194cae3fabfd8c76e8255f0525a'
             '8a9f830a7c087045880e8e7ee5743aff2d39ddc7bc0dcf0aaa9e564cdfbba833'
@@ -177,7 +179,9 @@ sha256sums=('7149d6e52e08e2c0f7dea1d33e49117889d0fdaaa2ec899dfad7bdc6def533fc'
             '9c6cab6fc2ed586d11cc4468235c35d927b9e8cd2fc434a017837b67360df0e9'
             'f18861fdf84c2a227febb8d7152b0e29f720d6c59bc93517eac7d0fd8af3def9'
             '4499531c979c3435f0788f8a1b50a8db8ce85c2305064d9abddfd53a04ea4609'
-            '782a2fb87701d23967a3028c16a97522d2517969fc5b4d9a5707e61b4196647c')
+            '782a2fb87701d23967a3028c16a97522d2517969fc5b4d9a5707e61b4196647c'
+            '0cd7392f370fdbcaa97a762fcad2e2961f3fdb8d52cd688870abd50dc131dcfd'
+            '061be148e90984eb7d547d071f124cb7a62da8713c00f39758caecb516043c10')
 
 package_frankenstein-core() {
   pkgdesc='Common CLI and default-session manager for Frankenstein'
@@ -257,6 +261,10 @@ package_frankenstein-kde() {
     "$pkgdir/etc/xdg/plasma-workspace/env/frankenstein-kde-lockscreen.sh"
   install -Dm0755 "$srcdir/frankenstein-plasma-wallpaper" \
     "$pkgdir/usr/bin/frankenstein-plasma-wallpaper"
+  install -Dm0755 "$srcdir/frankenstein-shell-owner" \
+    "$pkgdir/usr/lib/frankenstein/shell-owner"
+  install -Dm0644 "$srcdir/60-frankenstein-shell-owner.conf" \
+    "$pkgdir/usr/lib/systemd/user/omarchy-shell.service.d/60-frankenstein-shell-owner.conf"
   install -Dm0755 "$srcdir/frankenstein-background" \
     "$pkgdir/usr/bin/frankenstein-background"
   install -Dm0755 "$srcdir/frankenstein-background-writer" \
